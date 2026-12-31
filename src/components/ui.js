@@ -106,17 +106,19 @@ export const Stat = ({ label, value, tone = 'purple', icon: Icon, trend }) => {
   const t = TONE[tone] || TONE.purple;
   return (
     <View style={s.stat}>
-      {!!Icon && (
-        <View style={[s.statIcon, { backgroundColor: t.bg }]}>
-          <Icon color={t.fg} size={22} strokeWidth={1.9} />
-        </View>
-      )}
-      <Text style={{ fontSize: 26, fontWeight: '800', color: C.ink, marginTop: 10 }} numberOfLines={1} adjustsFontSizeToFit>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        {!!Icon && (
+          <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg }}>
+            <Icon color={t.fg} size={18} strokeWidth={2} />
+          </View>
+        )}
+        <T style={{ flex: 1, color: C.mute, fontSize: 13, fontWeight: '600' }} numberOfLines={2}>
+          {label}
+        </T>
+      </View>
+      <Text style={{ fontSize: 24, fontWeight: '800', color: C.ink, marginTop: 12 }} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
-      <T style={{ color: C.mute, fontSize: 13, marginTop: 1 }} numberOfLines={1}>
-        {label}
-      </T>
       {trend !== undefined && (
         <View style={{ alignSelf: 'flex-start', marginTop: 8, backgroundColor: trend >= 0 ? C.greenBg : C.redBg, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
           <Text style={{ color: trend >= 0 ? C.green : C.red, fontSize: 12, fontWeight: '700' }}>

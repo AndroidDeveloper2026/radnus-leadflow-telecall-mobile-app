@@ -22,10 +22,21 @@ export function liveTotals(today, fetchedAt, now) {
 }
 
 const Tile = ({ icon: Icon, label, value, sub, tint }) => (
-  <View style={{ flexBasis: '31%', flexGrow: 1, backgroundColor: tint + '14', borderRadius: 14, padding: 10, borderWidth: 1, borderColor: tint + '33' }}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon size={14} color={tint} /><Text style={{ color: C.mute, fontSize: 11, fontWeight: '700' }} numberOfLines={1}>{label}</Text></View>
-    <Text style={{ color: C.ink, fontSize: 17, fontWeight: '800', marginTop: 4, fontVariant: ['tabular-nums'] }}>{value}</Text>
-    {!!sub && <Text style={{ color: C.mute, fontSize: 10, marginTop: 1 }} numberOfLines={1}>{sub}</Text>}
+  <View style={{ flexBasis: '45%', flexGrow: 1, backgroundColor: tint + '0f', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 14 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon size={16} color={tint} /><Text style={{ flexShrink: 1, color: C.mute, fontSize: 12.5, fontWeight: '600' }}>{label}</Text></View>
+    <Text style={{ color: C.ink, fontSize: 22, fontWeight: '800', marginTop: 8, fontVariant: ['tabular-nums'] }}>{value}</Text>
+    {!!sub && <Text style={{ color: C.mute, fontSize: 11, marginTop: 2 }}>{sub}</Text>}
+  </View>
+);
+
+const Device = ({ icon: Icon, name, state, color, note }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+    <Icon size={18} color={color} />
+    <View style={{ flex: 1 }}>
+      <Text style={{ color: C.ink, fontSize: 13, fontWeight: '700' }}>{name}</Text>
+      {!!note && <Text style={{ color: C.mute, fontSize: 11, marginTop: 1 }}>{note}</Text>}
+    </View>
+    <Text style={{ flexShrink: 1, textAlign: 'right', color, fontSize: 12.5, fontWeight: '700' }}>{state}</Text>
   </View>
 );
 
@@ -38,21 +49,26 @@ export default function WorkPulseCard() {
   const press = async (type) => { setBusy(type); try { await wp.attendance(type); } catch (e) { Alert.alert('WorkPulse', e.message || 'Could not update attendance'); } finally { setBusy(''); } };
   const mob = u ? u.mobile : null, desk = u ? u.desktop : null, mS = DEV[snap.online ? (mob && mob.status !== 'NONE' ? mob.status : 'ONLINE') : 'OFFLINE'], dS = DEV[(desk && desk.status) || 'NONE'];
   return (
-    <Card style={{ marginHorizontal: 16, marginTop: 12, gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flex: 1, paddingRight: 8 }}>
-          <Text style={{ color: C.ink, fontSize: 16, fontWeight: '800' }}>RADNUS WorkPulse</Text>
-          {!!emp && <Text style={{ color: C.mute, fontSize: 11.5, marginTop: 2 }} numberOfLines={2}>{[emp.code, emp.department, emp.category === 'TELECALLING' ? 'Telecalling' : emp.category === 'OC' ? 'OC' : 'Backend', emp.coordinator ? `Coordinator: ${emp.coordinator.name}` : ''].filter(Boolean).join(' · ')}</Text>}
+    <Card style={{ marginHorizontal: 16, marginTop: 12, marginBottom: 16, padding: 18, gap: 18 }}>
+      <View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <Text style={{ color: C.ink, fontSize: 18, fontWeight: '800' }}>RADNUS WorkPulse</Text>
+          <View style={{ backgroundColor: S[2], borderRadius: 99, paddingHorizontal: 12, paddingVertical: 5 }}><Text style={{ color: S[1], fontSize: 12, fontWeight: '800' }}>{S[0]}</Text></View>
         </View>
-        <View style={{ backgroundColor: S[2], borderRadius: 99, paddingHorizontal: 12, paddingVertical: 5 }}><Text style={{ color: S[1], fontSize: 12.5, fontWeight: '800' }}>{S[0]}</Text></View>
+        {!!emp && (
+          <View style={{ marginTop: 6, gap: 2 }}>
+            <Text style={{ color: C.mute, fontSize: 12.5 }}>{[emp.code, emp.department, emp.category === 'TELECALLING' ? 'Telecalling' : emp.category === 'OC' ? 'OC' : 'Backend'].filter(Boolean).join(' · ')}</Text>
+            {!!emp.coordinator && <Text style={{ color: C.mute, fontSize: 12.5 }}>Coordinator: {emp.coordinator.name}</Text>}
+          </View>
+        )}
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {BTN.map(([type, label, Icon, color]) => { const on = allowed.includes(type); return (
-          <Pressable key={type} accessibilityRole="button" accessibilityLabel={label} disabled={!on || !!busy} onPress={() => press(type)} style={{ flexBasis: '47%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 11, borderRadius: 12, backgroundColor: on ? color : '#e5e1ee', opacity: busy && busy !== type ? 0.6 : 1 }}>
-            <Icon size={15} color={on ? '#fff' : '#9b97ab'} /><Text style={{ color: on ? '#fff' : '#9b97ab', fontWeight: '800', fontSize: 13 }}>{busy === type ? '…' : label}</Text>
+          <Pressable key={type} accessibilityRole="button" accessibilityLabel={label} disabled={!on || !!busy} onPress={() => press(type)} style={{ flexBasis: '45%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, borderRadius: 14, backgroundColor: on ? color : '#f1eff6', opacity: busy && busy !== type ? 0.6 : 1 }}>
+            <Icon size={15} color={on ? '#fff' : '#9b97ab'} /><Text style={{ color: on ? '#fff' : '#9b97ab', fontWeight: '800', fontSize: 14 }}>{busy === type ? '…' : label}</Text>
           </Pressable>); })}
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         <Tile icon={Clock} label="Attendance" value={hms(L.att)} tint="#e11d2e" />
         <Tile icon={Briefcase} label="Work time" value={hms(L.work)} sub="desktop + mobile" tint="#16a34a" />
         <Tile icon={Coffee} label="Break" value={hms(L.brk)} tint="#d97706" />
@@ -60,12 +76,13 @@ export default function WorkPulseCard() {
         <Tile icon={Phone} label="Customer calls" value={hms(L.call)} sub={L.work ? `${Math.round((L.call / Math.max(L.work, 1)) * 100)}% of work` : 'part of work'} tint="#c026d3" />
         <Tile icon={Timer} label="Mobile active" value={hms(mob ? mob.activeMs : 0)} tint="#2563eb" />
       </View>
-      <View style={{ gap: 6 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Smartphone size={15} color={mS[1]} /><Text style={{ color: C.ink, fontSize: 12.5, fontWeight: '700' }}>This phone</Text><Text style={{ color: mS[1], fontSize: 12, fontWeight: '700' }}>{mS[0]}</Text><Text style={{ color: C.mute, fontSize: 11, marginLeft: 'auto' }}>synced {ago(snap.lastSync)}</Text></View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Laptop size={15} color={dS[1]} /><Text style={{ color: C.ink, fontSize: 12.5, fontWeight: '700' }}>Desktop</Text><Text style={{ color: dS[1], fontSize: 12, fontWeight: '700' }}>{dS[0]}</Text>{!!(desk && desk.lastHeartbeat) && <Text style={{ color: C.mute, fontSize: 11, marginLeft: 'auto' }}>heartbeat {ago(desk.lastHeartbeat)}</Text>}</View>
+      <View style={{ borderTopWidth: 1, borderTopColor: C.lineSoft, paddingTop: 16, gap: 14 }}>
+        <Device icon={Smartphone} name="This phone" state={mS[0]} color={mS[1]} note={`Synced ${ago(snap.lastSync)}`} />
+        <Device icon={Laptop} name="Desktop" state={dS[0]} color={dS[1]} note={desk && desk.lastHeartbeat ? `Last seen ${ago(desk.lastHeartbeat)}` : ''} />
       </View>
       {(snap.pendingEvents > 0 || snap.pendingAttendance > 0) && <Text style={{ color: C.primary, fontSize: 11.5, fontWeight: '700' }}>{snap.pendingEvents + snap.pendingAttendance} item{snap.pendingEvents + snap.pendingAttendance === 1 ? '' : 's'} waiting to sync — they will upload automatically when you are online.</Text>}
-      <Text style={{ color: C.mute, fontSize: 10.5 }}>WorkPulse records attendance, app activity times and call durations. It never records call audio, numbers, messages or your screen.</Text>
+      <Text style={{ color: C.mute, fontSize: 11, lineHeight: 16 }}>WorkPulse records attendance, app activity times and call durations. It never records call audio, numbers, messages or your screen.</Text>
     </Card>
   );
 }
+
